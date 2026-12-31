@@ -61,11 +61,30 @@ async function run(browser) {
   console.log('Control bounds and hit targets passed at 10 viewport sizes.');
   const {page,errors}=await open(browser,390,844);
   const cdp=await page.context().newCDPSession(page);
+  const events=[];
+  page.on('console',message=>{
+    if(message.text().startsWith('Input:')) events.push(message.text());
+  });
+  await page.evaluate(()=>{
+    for (const type of ['pointerdown','pointerup','click']) {
+      document.addEventListener(type,event=>{
+        const target=event.target.closest('button') || event.target;
+        console.log('Input:',type,target.id || target.dataset.tool || target.tagName);
+      },true);
+    }
+  });
   const saved=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
   const tap=selector=>page.locator(selector).tap();
   const tool=kind=>tap('[data-tool="'+kind+'"]');
   const menu=name=>page.locator('#popup').getByRole('button',{name,exact:true}).tap();
-  const close=()=>tap('#close');
+  const close=async ()=>{
+    await tap('#close');
+    if(await page.locator('#inspector').isVisible()) {
+      console.error('Recent input',events.slice(-10),errors);
+      console.error('Editor after close',await page.locator('#inspector').innerText());
+      throw new Error('Inspector still open');
+    }
+  };
   await tap('#play');
   await page.waitForTimeout(300);
   await tap('#play');
