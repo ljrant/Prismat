@@ -132,6 +132,7 @@ async function run(browser) {
   const crystal=await page.locator('[data-tool="crystal"]').boundingBox();
   await drag(cdp,crystal.x+crystal.width/2,crystal.y+24,15,-375);
   assert.equal((await saved()).items.at(-1).kind,'crystal');
+  assert.equal((await saved()).items.at(-1).rotation,0);
   await close();
   await tap('#plus');
   assert.equal(await page.locator('#zoom').innerText(),'120%');

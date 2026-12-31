@@ -233,6 +233,13 @@ function renderInspector() {
   if(!isTrack) $('copy').onclick=duplicate;
   $('delete').onclick=remove;
   $('close').onclick=()=>select(null);
+  // Chrome can suppress the click immediately after a quick swipe, even
+  // when the next touch starts and ends on the editor's close button.
+  $('close').onpointerup=e=>{
+    if (e.pointerType==='touch' && e.currentTarget.contains(document.elementFromPoint(e.clientX,e.clientY))) {
+      select(null);
+    }
+  };
   updateButtons();
   const settings=inspector.querySelector('.settings');
   function label(name,css='') {
@@ -432,16 +439,19 @@ function position(o,p,canSnap=true) {
     o.x=clamp(p.x,-480,480);o.y=clamp(p.y,-262,262);
   }
 }
-function create(kind,p) {
-  const o=makeItem(scene.nextId++,kind,0,0,kind==='mirror'?-35:0,kind==='triangle'?0.75:1);
+function newPiece(kind,p,id) {
+  const o=makeItem(id,kind,0,0,kind==='mirror'?-35:0,kind==='triangle'?0.75:1);
   if(kind==='light') o.rotation=Math.atan2(-p.y,-p.x);
   position(o,p);
-  scene.items.push(o);
   return o;
 }
 function place(kind,p) {
-  if (!allowAdd(kind)) { setTool('select'); return; }
-  edit(()=>{ selected=create(kind,p).id; });
+  setTool('select');
+  if (!allowAdd(kind)) return;
+  edit(()=>{
+    selected=scene.nextId++;
+    scene.items.push(newPiece(kind,p,selected));
+  });
 }
 const pointers=new Map();
 function cancelGesture() {
@@ -552,23 +562,21 @@ for (const b of tools) {
     const q=point(e);
     if(!dragged && length(sub(q,g.start))<8) return;
     dragged=true;
-    if(!g.item) {
-      if(!allowAdd(kind)) return;
-      g.before=JSON.stringify(scene);
-      g.item=create(kind,world(q));
-    }
-    position(g.item,world(q));
-    renderer.draw(scene,view,g.item.id);
+    if(!allowAdd(kind)) return;
+    // Preview the final pose at the finger. Crossing a track on the way
+    // to the drop point must not change the angle of a new free piece.
+    const piece=newPiece(kind,world(q),scene.nextId);
+    renderer.draw({...scene,items:[...scene.items,piece]},view,piece.id);
   });
   b.addEventListener('pointerup',e=>{
     const g=gesture;
     if(g?.mode!=='tool'||g.id!==e.pointerId) return;
     gesture=null;
-    if(!g.item) return;
+    if(!dragged) return;
     if(e.clientY>=$('tools').getBoundingClientRect().top || point(e).y<0) {
-      scene=JSON.parse(g.before);draw();return;
+      draw();return;
     }
-    remember(g.before);save();select(g.item.id);
+    place(kind,world(point(e)));
   });
   b.addEventListener('pointercancel',cancelGesture);
 }
