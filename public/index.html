@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1017">
+  <meta name="description" content="Build a moving light show with glass prisms and train-mounted spotlights.">
+  <title>Prismat · Light Lab</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="./mark.svg" alt="" width="38" height="35">Prismat</div>
+    <span class="divider"></span>
+    <button id="scenes" aria-haspopup="true" aria-expanded="false" title="Choose a scene"><i data-icon="layers"></i><span id="sceneName">Spectrum Loop</span><i data-icon="chevron"></i></button>
+    <div class="actions">
+      <button id="undo" aria-label="Undo" title="Undo (Ctrl Z)" disabled><i data-icon="undo"></i></button>
+      <button id="redo" aria-label="Redo" title="Redo (Ctrl Shift Z)" disabled><i data-icon="redo"></i></button>
+      <span class="divider wide"></span>
+      <button id="reset" class="wide" title="Restore this scene"><i data-icon="reset"></i>Reset</button>
+      <button id="capture" class="wide" title="Save an image" aria-label="Save an image"><i data-icon="camera"></i></button>
+      <button id="help" class="wide" title="Help" aria-label="Help"><i data-icon="help"></i></button>
+      <button id="more" aria-label="More options" aria-haspopup="true" aria-expanded="false"><i data-icon="more"></i></button>
+    </div>
+  </header>
+  <main>
+    <canvas id="table" tabindex="0" role="application" aria-label="Light table. Drag pieces to move them. Use Tab to reach the tools and the object list in Help for keyboard editing."></canvas>
+    <div id="hint" role="status" hidden></div>
+    <section id="controls" aria-label="Playback and view">
+      <div class="control-group panel player">
+        <button id="play" aria-label="Play" title="Play or pause (Space)"><i data-icon="play"></i></button>
+        <button id="speed" title="Playback speed" aria-label="Playback speed" aria-haspopup="true" aria-expanded="false"><span>1×</span><i data-icon="chevron"></i></button>
+      </div>
+      <div class="control-group panel view">
+        <button id="minus" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button>
+        <button id="zoom" aria-label="Fit to screen" title="Fit to screen">100%</button>
+        <button id="plus" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button>
+        <span class="divider"></span>
+        <button id="focus" aria-label="Focus mode" title="Focus mode (F)"><i data-icon="expand"></i></button>
+      </div>
+    </section>
+    <nav id="tools" class="panel" aria-label="Place objects">
+      <button data-tool="select" aria-pressed="true" title="Select and move (Esc)"><i data-icon="pointer"></i>Select</button>
+      <span class="divider"></span>
+      <button data-tool="triangle" aria-pressed="false" title="Add a triangular prism"><canvas></canvas>Triangle</button>
+      <button data-tool="cube" aria-pressed="false" title="Add a dichroic cube"><canvas></canvas>Cube</button>
+      <button data-tool="crystal" aria-pressed="false" title="Add a faceted crystal"><canvas></canvas>Crystal</button>
+      <button data-tool="mirror" aria-pressed="false" title="Add a mirror"><canvas></canvas>Mirror</button>
+      <span class="divider"></span>
+      <button data-tool="light" aria-pressed="false" title="Add a light"><canvas></canvas>Light</button>
+      <button data-tool="track" aria-pressed="false" title="Manage tracks"><canvas></canvas>Track</button>
+    </nav>
+    <aside id="inspector" class="panel" aria-label="Edit object" hidden></aside>
+    <div id="popup" class="panel" hidden></div>
+  </main>
+  <dialog id="guide" class="panel">
+    <div class="row"><h1>Using Prismat</h1><button id="dismiss" aria-label="Close help"><i data-icon="close"></i></button></div>
+    <p>Press <strong>Play</strong> to send the light around the track. Use the scene menu to try other setups or start with an empty track.</p>
+    <p>Choose a tool, then tap the table to place it. Drag a piece onto the rails to mount it, or drag it away to release it.</p>
+    <p>Tap glass or a light to edit it. Drag its round handle to rotate or aim. Tap the rails to set their speed and direction.</p>
+    <p>Pinch to zoom. Drag the background to pan, and tap the zoom percentage to fit the table.</p>
+    <details>
+      <summary>Keyboard controls</summary>
+      <p>Space plays or pauses. F switches focus mode. Enter places a chosen tool at the center when the table has focus. Use arrow keys to move an object, R to rotate and Delete to remove it. Escape cancels a tool or selection.</p>
+    </details>
+    <h2>Objects on the table</h2>
+    <div id="objects"></div>
+  </dialog>
+  <noscript>Enable JavaScript to run Prismat.</noscript>
+</body>
+</html>
