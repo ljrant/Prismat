@@ -1,0 +1,26 @@
+name: Check Prismat
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - 'test/**'
+      - 'package.json'
+      - '.github/workflows/check.yml'
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: npm test
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1
+      - name: Check phone and desktop layouts and touch interaction
+        run: |
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          test -x "$CHROMIUM_PATH"
+          npm run test:touch
